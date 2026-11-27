@@ -25,7 +25,7 @@ brew install uv
 
 También lo puedes instalar con `pip` si ya tienes Python en la máquina.
 
-Una vez que lo hemos instalado, comprobamos la versión que tenemos: 
+Una vez que lo hemos instalado, comprobamos que nos sale el comando en la línea de comandos. 
 
 ```bash
 uv --version
@@ -36,27 +36,32 @@ Ahora que tenemos uv, podemos empezar a utilizarlo.
 `uv` desde que ha aparecido se ha convertido en una herramienta imprescindible para 
 gestionar los proyectos de Python dado que de golpe y porrazo ha resuelto muchos problemas.
 
-Antes de `uv` para gestionar un proyecto de Python tenías que utilizar un montón de 
-herramientas diferentes. 
+Antes de que apareciera `uv`, para gestionar un proyecto de Python necesitabas utilizar un montón de herramientas diferentes.
 
-Teníamos:
-1. `pip` para instalar los paquetes de python.
-2. `venv` para crear los entornos virtuales. 
-3. `setup` para crear distribuibles y paquetizar tus aplicaciones.
-4. Al mismo tiempo teníamos `poetry` que servía gestionar los paquetes y dependencias. 
-5. Luego llegó `conda` y metió más herramientas, porque conda era un gestor de paquetes,
-se podían crear entornos virtuales y también instalar binarios a tu sistema.
-Pero añadía los `yaml` en medio junto con una resolución de dependencias extremadamente 
-lenta. Tampoco ayudó mucho el hecho de que anaconda está muy enfocada al mundo de 
-los datos y presentaba problemas en otros proyectos.
+Por ejemplo:
 
-Con todo lo de antes, lo que quiero decir es que el ecosistema estaba muy fragmentado.
+1. `pip` para instalar paquetes de Python.
+2. `venv` para crear y gestionar entornos virtuales.
+3. `setuptools` para empaquetar y distribuir tus aplicaciones.
+4. `poetry`, que ofrecía una solución más integrada para gestionar dependencias, 
+entornos virtuales y el empaquetado de proyectos.
+5. Después llegó `conda`, que fue un paso más allá: permitía gestionar paquetes de 
+Python y otros lenguajes, crear entornos virtuales e instalar también binarios y 
+librerías del sistema.
 
-Pues bien, `uv` busca ser el reemplaza de todas estas herramientas, bueno casi todas.
+Sin embargo, Conda introducía algunas particularidades, como el uso de ficheros 
+YAML para definir entornos, y su resolución de dependencias podía ser bastante lenta. 
+Además, su ecosistema estaba especialmente orientado al mundo de la ciencia de datos.
+
+En definitiva, el ecosistema de Python estaba bastante fragmentado y, dependiendo de 
+tus necesidades, tenías que combinar varias herramientas.
+
+Pues bien, `uv` busca precisamente simplificar todo esto y convertirse en una 
+herramienta que sustituya a muchas de las anteriores. Bueno, casi todas.
 
 Vamos a aprender a utilizarlo.
 
-Primero vamos a usar el siguiente comando permite crear un nuevo proyecto.
+Primero vamos a usar el siguiente comando para crear un nuevo proyecto.
 Para este proyecto vamos a usar `Python 3.15` como la versión base.
 
 Ojo, que si ya tienes python 3.15 instalado en la máquina, uv va a utilizar esta versión
@@ -116,7 +121,7 @@ build-backend = "uv_build"
 Ahora veamos como podemos empezar a instalar librerías y gestionar nuestras dependencias
 con `uv`.
 
-Usamos el comando de para instalar pandas en nuestro proyecto.
+Usamos el comando para instalar pandas en nuestro proyecto.
 
 ```bash
 uv add pandas==2.3
@@ -205,7 +210,8 @@ demo v0.1.0
         └── tzdata v2026.6
 ```
 
-Si queremos desinstalar algún paquete e instalar otro, podemos hacerlo de la siguiente manera.
+Si queremos desinstalar algún paquete e instalar otro, podemos hacerlo de la siguiente 
+manera.
 
 ```bash
 uv remove flask pandas
@@ -246,18 +252,14 @@ Otro fichero que aparece una vez que declaramos nuestra primera dependencia es e
 así como el hash y el tamaño de los archivos. Esto ayuda mucho a uv de cara a la 
 reproducibilidad.
 
+También tenemos el comando de:
+
 ```bash
 uv lock
 ```
 
 Uv lock se encarga de resolver dependencias y de actualizar los ficheros `.lock` si 
 hiciera falta.
-
-Vamos a añadir otro paquete a nuestra proyecto, en este caso será `flask`.
-
-```bash
-uv add flask
-```
 
 ----
 
@@ -286,14 +288,15 @@ Installed 7 packages in 52ms
 Fijaos como en cuestión de segundos, se ha creado un entorno virtual y se han instalado
 todas las librerías necesarias.
 
-Ojo, que si no tuvieramos Python instalado, uv también lo hubiera instalado.
-
 Si queremos lanzar un script o bien lanzar nuestra aplicación, podemos utilizar el 
 comando: 
 
 ```bash
-uv run python-test
+uv run demo 
 ```
+
+----
+
 
 ----
 
