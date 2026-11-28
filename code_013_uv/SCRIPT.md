@@ -14,8 +14,8 @@ Lo primero que vas a hacer es instalar la herramienta de `uv`.
 
 Hay muchas formas de hacerlo dependiendo del sistema operativo que tienes. 
 
-La forma más fácil es ir a la página de [astral](https://docs.astral.sh/ruff/) y mirar
-los tutoriales.
+En este caso, lo más fácil es ir a la página de [astral](https://docs.astral.sh/uv/) 
+y mirar la documentación.
 
 Yo tengo un mac y uso homebrew por este motivo el comando que tengo que ejecutar es:
 
@@ -25,25 +25,29 @@ brew install uv
 
 También lo puedes instalar con `pip` si ya tienes Python en la máquina.
 
-Una vez que lo hemos instalado, comprobamos que nos sale el comando en la línea de comandos. 
+Una vez que lo hemos instalado, comprobamos tenemos el comando de `uv` en la terminal. 
 
 ```bash
 uv --version
 ```
 
-Ahora que tenemos uv, podemos empezar a utilizarlo. 
+Una vez que confirmamos esto, podemos empezar a utilizarlo. 
+
+---
 
 `uv` desde que ha aparecido se ha convertido en una herramienta imprescindible para 
-gestionar los proyectos de Python dado que de golpe y porrazo ha resuelto muchos problemas.
+gestionar los proyectos de Python dado que de golpe y porrazo ha resuelto muchos 
+de los problemas que había en el ecosistema.
 
-Antes de que apareciera `uv`, para gestionar un proyecto de Python necesitabas utilizar un montón de herramientas diferentes.
+Antes de que apareciera `uv`, para gestionar un proyecto de Python necesitabas 
+utilizar un montón de herramientas diferentes.
 
 Por ejemplo:
 
 1. `pip` para instalar paquetes de Python.
 2. `venv` para crear y gestionar entornos virtuales.
 3. `setuptools` para empaquetar y distribuir tus aplicaciones.
-4. `poetry`, que ofrecía una solución más integrada para gestionar dependencias, 
+4. `poetry` ofrecía una solución más integrada para gestionar dependencias, 
 entornos virtuales y el empaquetado de proyectos.
 5. Después llegó `conda`, que fue un paso más allá: permitía gestionar paquetes de 
 Python y otros lenguajes, crear entornos virtuales e instalar también binarios y 
@@ -57,9 +61,11 @@ En definitiva, el ecosistema de Python estaba bastante fragmentado y, dependiend
 tus necesidades, tenías que combinar varias herramientas.
 
 Pues bien, `uv` busca precisamente simplificar todo esto y convertirse en una 
-herramienta que sustituya a muchas de las anteriores. Bueno, casi todas.
+herramienta que sustituya a todas las anteriores. Bueno, casi todas.
 
-Vamos a aprender a utilizarlo.
+---
+
+Veamos como puedo usar uv en mis proyectos.
 
 Primero vamos a usar el siguiente comando para crear un nuevo proyecto.
 Para este proyecto vamos a usar `Python 3.15` como la versión base.
@@ -71,7 +77,7 @@ y en caso contrario lo va a instalar.
 uv init <demo> --python 3.15
 ```
 
-Además, podemos ver como `uv` ha creado todo una estructura de ficheros y carpetas para
+Podemos ver como `uv` ha creado todo una estructura de ficheros y carpetas para
 nuestro proyecto, entre los cuales tenemos un src/ donde vivirá nuestra aplicación.
 
 ```text
@@ -150,7 +156,7 @@ Una cosa muy interesante de uv, es que añade a nuestro `pyproject.toml` únicam
 paquetes principales como dependencias. 
 
 Es decir, pandas tiene como dependencia numpy, pero en nuestro .toml únicamente aparece
-pandas. Esto hace que el listado de paquetes sea muy corto y ligero. 
+pandas. Esto hace que el listado de paquetes sea muy corto y fácil de auditar. 
 
 Vamos ahora a instalar otro paquete, por ejemplo flask
 
@@ -191,7 +197,7 @@ uv tree
 
 Este comando nos muestra el árbol de dependencias que tenemos en nuestro proyecto.
 Aquí podemos ver como fastapi y pandas son las principales librerías y el resto son
-dependencias y subdependecias.
+dependencias o subdependecias.
 
 ```text
 demo v0.1.0
@@ -297,6 +303,76 @@ uv run demo
 
 ----
 
+Una cosa que ocurre muy a menudo es diferenciar entre los paquetes que necesitas para
+ejecutar tu aplicación y los paquetes para desarrollar la aplicación. 
+
+Por ejemplo, puedes necesitar `black` o `mypy` durante el desarrollo, pero una vez
+que distribuyas la aplicación, quizás ya no hacen falta.
+
+`uv` te permite separar las dependecias para desarrollo y para "servir" la aplicación
+con el siguiente comando.
+
+```bash
+uv add --dev mypy ruff
+```
+
+Vamos a borrar ahora de nuevo el entorno virtual. Y vamos a sincronizar únicamente
+las librerías que no son necesarias para el desarrollo.
+
+```bash
+uv sync --no-dev 
+```
+
+Con este comando no instalamos ni mypy ni ruff.
+
+En cambio, el comando de `uv sync` instala todas las librerías que tenemos definidas en
+nuestro proyecto.
+
+----
+
+Un par de comandos que vale la pena conocer de uv.
+
+Por un lado, tenemos el `uv build` que permite empaquetar nuestra aplicación y distribuirla.
+
+En el pasado, hubieras tenido que tirar de setup.py y su fichero correspondiente ahora
+lo tienes disponible con uv.
+
+Y por el otro lado, tenemos `uvx` que permite ejecutar tools o herramientas de python
+sin necesidad de instalarlas en tu proyecto.
+
+Veamos un ejemplo:
+
+```bash
+uvx pylint src/
+```
+
+Lo que hace uvx por detrás es invocar el comando de `uv tool run` pero `uvx` es más corto.
+
+Este comando instala estas herramientas en un entorno virtual independiente de tu 
+proyecto. Está pensando para ejecuciones one-shot o bien de ejecutar y tirar.
+
+No obstante, si esta invocación es algo que vas a necesitar a menudo o depende de tu 
+proyecto lo mejor es usar `uv run` dado que en este caso, `uv` sincroniza el proyecto
+antes de ejecutarlo.
+
+Otra opción que tenemos es usar `uv install tool pylint` y de esta forma, lo vamos a poder
+invocar `pylint src` dado que `uv` lo instala en un entorno virtual aislado y expone este
+ejecutable en tu PATH.
+
+----
+
+Y bueno, hasta aquí nuestra introducción a `uv`.
+
+Como hemos visto, con una única herramienta podemos gestionar prácticamente todo el 
+ciclo de vida de un proyecto Python: desde crear el proyecto y elegir la versión de 
+Python, hasta instalar dependencias, gestionar entornos virtuales, ejecutar nuestra 
+aplicación y preparar los paquetes para distribuirlos.
+
+También hemos visto cómo trabajar con dependencias de desarrollo y cómo utilizar 
+herramientas externas sin necesidad de añadirlas a nuestro proyecto.
+
+En definitiva, `uv` nos permite simplificar bastante nuestro flujo de trabajo y evitar 
+tener que utilizar tantas herramientas diferentes.
 
 ----
 
