@@ -10,11 +10,12 @@ gestionar tus proyectos de Python.
 Empecemos.
 
 ----
+
 Lo primero que vas a hacer es instalar la herramienta de `uv`.
 
 Hay muchas formas de hacerlo dependiendo del sistema operativo que tienes. 
 
-En este caso, lo más fácil es ir a la página de [astral](https://docs.astral.sh/uv/) 
+Dado que hay mil posibilidades, lo más fácil es ir a la página de [astral](https://docs.astral.sh/uv/) 
 y mirar la documentación.
 
 Yo tengo un mac y uso homebrew por este motivo el comando que tengo que ejecutar es:
@@ -31,7 +32,7 @@ Una vez que lo hemos instalado, comprobamos tenemos el comando de `uv` en la ter
 uv --version
 ```
 
-Una vez que confirmamos esto, podemos empezar a utilizarlo. 
+Si nos sale una versión de uv, podemos empezar a utilizar la herramienta.
 
 ---
 
@@ -60,7 +61,7 @@ Además, su ecosistema estaba especialmente orientado al mundo de la ciencia de 
 En definitiva, el ecosistema de Python estaba bastante fragmentado y, dependiendo de 
 tus necesidades, tenías que combinar varias herramientas.
 
-Pues bien, `uv` busca precisamente simplificar todo esto y convertirse en una 
+Pues bien, `uv` busca simplificar todo esto y convertirse en una 
 herramienta que sustituya a todas las anteriores. Bueno, casi todas.
 
 ---
@@ -81,16 +82,15 @@ Podemos ver como `uv` ha creado todo una estructura de ficheros y carpetas para
 nuestro proyecto, entre los cuales tenemos un src/ donde vivirá nuestra aplicación.
 
 ```text
-nicolaepopescul@MacBook-Pro-M1-Pro-de-Nico code_013_uv % tree -all demo
+nicolaepopescul@MacBook-Pro-M1-Pro-de-Nico code_013_uv % tree demo
 demo
-├── .python-version
 ├── pyproject.toml
 ├── README.md
 └── src
     └── demo
         └── __init__.py
 
-3 directories, 4 files
+3 directories, 3 files
 ```
 
 Otros dos ficheros importantes son `.python-version`, donde especificamos la versión 
@@ -115,7 +115,7 @@ requires-python = ">=3.15"
 dependencies = []
 
 [project.scripts]
-python-test = "demo:main"
+demo = "demo:main"
 
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]
@@ -130,27 +130,26 @@ con `uv`.
 Usamos el comando para instalar pandas en nuestro proyecto.
 
 ```bash
-uv add pandas==2.3
+uv add pandas==3.1.1
 ```
 
 Si lo ejecutamos por primera vez, `uv` va a crear un entorno virtual dentro del
 directorio de nuestro proyecto llamado `.venv` y luego instalará nuestras dependencias. 
 
 ```text
-nicolaepopescul@MacBook-Pro-M1-Pro-de-Nico python_test % uv add pandas==2.3
-Using CPython 3.13.8
+nicolaepopescul@MacBook-Pro-M1-Pro-de-Nico demo % uv add pandas==3.1.1
+Using CPython 3.15.2
 Creating virtual environment at: .venv
-Resolved 6 packages in 244ms
-      Built python-test @ file:///Users/nicolaepopescul/code/youtube/code/code_013_uv/python_test
-Prepared 3 packages in 552ms
-Installed 6 packages in 55ms
+Resolved 5 packages in 12ms
+      Built demo @ file:///Users/nicolaepopescul/code/youtube/code/code_013_uv/demo
+Prepared 1 package in 6ms
+Installed 5 packages in 36ms
+ + demo==0.1.0 (from file:///Users/nicolaepopescul/code/youtube/code/code_013_uv/demo)
  + numpy==2.5.5
- + pandas==2.3.0
+ + pandas==3.1.1
  + python-dateutil==4.0.0
- + python-test==0.1.0 (from file:///Users/nicolaepopescul/code/youtube/code/code_013_uv/python_test)
- + pytz==2026.6
  + tzdata==2026.6
-```
+ ```
 
 Una cosa muy interesante de uv, es que añade a nuestro `pyproject.toml` únicamente los
 paquetes principales como dependencias. 
@@ -167,6 +166,7 @@ uv add flask
 Si miramos ahora nuestro .toml veremos que tenemos dos principales dependencias.
 
 ```text
+nicolaepopescul@MacBook-Pro-M1-Pro-de-Nico demo % cat pyproject.toml
 [project]
 name = "demo"
 version = "0.1.0"
@@ -177,8 +177,8 @@ authors = [
 ]
 requires-python = ">=3.15"
 dependencies = [
-    "fastapi>=0.165.0",
-    "pandas>=3.1.1",
+    "flask>=3.1.3",
+    "pandas==3.1.1",
 ]
 
 [project.scripts]
@@ -200,6 +200,8 @@ Aquí podemos ver como fastapi y pandas son las principales librerías y el rest
 dependencias o subdependecias.
 
 ```text
+nicolaepopescul@MacBook-Pro-M1-Pro-de-Nico demo % uv tree
+Resolved 12 packages in 5ms
 demo v0.1.0
 ├── flask v3.1.3
 │   ├── blinker v1.9.0
@@ -214,7 +216,7 @@ demo v0.1.0
     ├── numpy v2.5.5
     └── python-dateutil v4.0.0
         └── tzdata v2026.6
-```
+        ```
 
 Si queremos desinstalar algún paquete e instalar otro, podemos hacerlo de la siguiente 
 manera.
@@ -224,38 +226,9 @@ uv remove flask pandas
 uv add fastapi polars==1.0 pandas
 ```
 
-```text
-Resolved 17 packages in 8ms
-demo v0.1.0
-├── fastapi v0.165.0
-│   ├── annotated-doc v0.0.7
-│   ├── anyio v4.16.0
-│   │   └── idna v3.20
-│   ├── opentelemetry-api v1.45.2
-│   │   └── typing-extensions v4.16.0
-│   ├── pydantic v2.14.4
-│   │   ├── annotated-types v0.8.0
-│   │   ├── pydantic-core v2.50.5
-│   │   │   └── typing-extensions v4.16.0
-│   │   ├── typing-extensions v4.16.0
-│   │   └── typing-inspection v0.4.5
-│   │       └── typing-extensions v4.16.0
-│   ├── starlette v1.10.0
-│   │   └── anyio v4.16.0 (*)
-│   ├── typing-extensions v4.16.0
-│   └── typing-inspection v0.4.5 (*)
-├── pandas v3.1.1
-│   ├── numpy v2.5.5
-│   └── python-dateutil v4.0.0
-│       └── tzdata v2026.6
-└── polars v1.0.0
-(*) Package tree already displayed
-```
-----
-
 Otro fichero que aparece una vez que declaramos nuestra primera dependencia es el fichero
 `uv.lock` que contiene toda la información sobre las versiones instaladas, 
-así como el hash y el tamaño de los archivos. Esto ayuda mucho a uv de cara a la 
+así como el hash, el tamaño de los archivos y otras cosas. Esto ayuda mucho a uv de cara a la 
 reproducibilidad.
 
 También tenemos el comando de:
@@ -277,19 +250,24 @@ uv sync
 ```
 
 ```text
-nicolaepopescul@MacBook-Pro-M1-Pro-de-Nico python_test % uv sync
-Using CPython 3.13.8
+nicolaepopescul@MacBook-Pro-M1-Pro-de-Nico demo % uv sync
+Using CPython 3.15.2
 Creating virtual environment at: .venv
-Resolved 7 packages in 9ms
-Installed 7 packages in 52ms
+Resolved 12 packages in 8ms
+Installed 12 packages in 48ms
+ + blinker==1.9.0
+ + click==8.5.1
+ + demo==0.1.0 (from file:///Users/nicolaepopescul/code/youtube/code/code_013_uv/demo)
+ + flask==3.1.3
+ + itsdangerous==2.2.0
+ + jinja2==3.1.6
+ + markupsafe==3.0.4
  + numpy==2.5.5
- + pandas==2.3.0
+ + pandas==3.1.1
  + python-dateutil==4.0.0
- + python-test==0.1.0 (from file:///Users/nicolaepopescul/code/youtube/code/code_013_uv/python_test)
- + pytz==2026.6
- + tinygrad==0.14.0
  + tzdata==2026.6
-```
+ + werkzeug==3.1.9
+ ```
 
 Fijaos como en cuestión de segundos, se ha creado un entorno virtual y se han instalado
 todas las librerías necesarias.
@@ -307,7 +285,7 @@ Una cosa que ocurre muy a menudo es diferenciar entre los paquetes que necesitas
 ejecutar tu aplicación y los paquetes para desarrollar la aplicación. 
 
 Por ejemplo, puedes necesitar `black` o `mypy` durante el desarrollo, pero una vez
-que distribuyas la aplicación, quizás ya no hacen falta.
+que distribuyas la aplicación, lo mas probable es que ya no hacen falta.
 
 `uv` te permite separar las dependecias para desarrollo y para "servir" la aplicación
 con el siguiente comando.
@@ -328,11 +306,15 @@ Con este comando no instalamos ni mypy ni ruff.
 En cambio, el comando de `uv sync` instala todas las librerías que tenemos definidas en
 nuestro proyecto.
 
+Una cosa adicional, uv sync también puede llegar a modificar nuestro archivo de uv.lock
+si uv determina que este se ha quedad obsoleto o desincronizado.
+
 ----
 
 Un par de comandos que vale la pena conocer de uv.
 
-Por un lado, tenemos el `uv build` que permite empaquetar nuestra aplicación y distribuirla.
+Por un lado, tenemos el `uv build` que permite empaquetar nuestra aplicación y dejarla
+lista para distribuir. Podemos llegar a utilizar `uv publish` para publicarla en el pypi.
 
 En el pasado, hubieras tenido que tirar de setup.py y su fichero correspondiente ahora
 lo tienes disponible con uv.
@@ -358,6 +340,8 @@ antes de ejecutarlo.
 Otra opción que tenemos es usar `uv install tool pylint` y de esta forma, lo vamos a poder
 invocar `pylint src` dado que `uv` lo instala en un entorno virtual aislado y expone este
 ejecutable en tu PATH.
+
+Yo en la práctica, acabo usando uvx dado que es muy rápido y cómodo.
 
 ----
 
